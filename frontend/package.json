@@ -2,43 +2,21 @@
   "name": "explain-my-bill-frontend",
   "version": "1.0.0",
   "private": true,
-  "dependencies": {
-    "@stripe/stripe-js": "^2.4.0",
-    "@heroicons/react": "^2.0.18",
-    "framer-motion": "^11.5.4",
-    "jspdf": "^2.5.1",
-    "jspdf-autotable": "^3.8.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-scripts": "5.0.1"
-  },
+  "type": "module",
+  "engines": { "node": ">=22.16.0" },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite --host 0.0.0.0",
+    "build": "node scripts/copy-pdf-assets.mjs && vite build",
+    "prestart": "node scripts/copy-pdf-assets.mjs",
+    "test": "node --test",
+    "preview": "vite preview --host 0.0.0.0"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.47",
-    "tailwindcss": "^3.4.13"
+    "vite": "^7.0.0"
   }
 }

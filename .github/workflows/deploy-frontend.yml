@@ -2,8 +2,11 @@ name: Deploy Frontend
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-frontend.yml'
+  pull_request:
     paths:
       - 'frontend/**'
       - '.github/workflows/deploy-frontend.yml'
@@ -11,30 +14,27 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: |
-          cd frontend
-          npm install
-
-      - name: Build frontend
-        run: |
-          cd frontend
-          npm run build
-
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
       - name: Deploy to Render
+        if: github.event_name == 'push'
         env:
           RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
         run: |
-          curl -X POST "https://api.render.com/deploy/srv-${RENDER_SERVICE_ID}" \
+          curl --fail-with-body -sS -X POST "https://api.render.com/v1/services/srv-${RENDER_SERVICE_ID#srv-}/deploys" \
             -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            --data "{\"commitId\":\"$GITHUB_SHA\"}" \
             -H "Authorization: Bearer $RENDER_API_KEY"
