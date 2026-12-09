@@ -52,7 +52,15 @@ export async function readPdf(file, signal) {
         await reader.cancel().catch(() => {});
       }
       const lines = [...rows.entries()].sort(([a], [b]) => b - a).map(([, items]) =>
-        items.sort((a, b) => a.transform[4] - b.transform[4]).map(item => item.str.trim()).join(" "));
+        items.sort((a, b) => a.transform[4] - b.transform[4]).map((item, index) => {
+          if (index === 0) return item.str.trim();
+          const previous = items[index - 1];
+          const gap = item.transform[4] - previous.transform[4] - previous.width;
+          const wideGap = gap > Math.max(14, previous.height * 1.5);
+          const wordBreak = /\s$/.test(previous.str) || /^\s/.test(item.str) || gap > 1;
+          const spacing = wideGap ? "\t" : wordBreak ? " " : "";
+          return spacing + item.str.trim();
+        }).join(""));
       pages.push({ number, lines });
       page.cleanup();
     }

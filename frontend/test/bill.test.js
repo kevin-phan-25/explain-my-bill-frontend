@@ -41,3 +41,34 @@ test("flags unreadable pages", () => {
   assert.equal(report.partial, true);
   assert.equal(report.amounts[0].status, "review");
 });
+
+test("reads separated summary cells, adjacent dollar amounts, and credits", () => {
+  const { amounts } = analyzeStatement([page(1,
+    "Total Billed Charges\t$1,200.00\tInsurance Payments\t$117.00",
+    "Adjustments and payments",
+    "Adjustments........$150.00 CR",
+    "Amount Due Now",
+    "$933.00",
+    "Patient Payments: $0",
+  )]);
+  assert.deepEqual(amounts.map(field => field.cents), [93300, 120000, -15000, 11700, 0]);
+  assert.equal(amounts[0].evidence[0].text, "Amount Due Now\n$933.00");
+});
+
+test("reads a balance followed by a labeled due date", () => {
+  const { amounts } = analyzeStatement([page(1, "Current Amount Due: $88.00 due date: 01/15/2027")]);
+  assert.equal(amounts[0].cents, 8800);
+});
+
+test("does not substitute claim totals, dates, or ambiguous amounts", () => {
+  const { amounts } = analyzeStatement([page(1,
+    "Patient responsibility: $40.00",
+    "Prior balance: $55.00",
+    "Amount Due: $100.00 $200.00",
+    "Patient Payments",
+    "2027",
+  )]);
+  assert.equal(amounts[0].status, "review");
+  assert.equal(amounts[0].cents, null);
+  assert.equal(amounts[4].cents, null);
+});

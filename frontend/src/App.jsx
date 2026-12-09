@@ -19,7 +19,9 @@ function amountText(field) {
 function balanceNote(report) {
   if (report.partial) return "Some pages had no readable text. Check the full statement.";
   if (report.isEob) return "This appears to be an explanation of benefits. Check your provider statement for the balance it requests.";
-  if (report.amounts[0].status !== "found") return "We couldn’t verify a single, clearly labeled balance.";
+  const balance = report.amounts[0];
+  if (balance.status === "missing") return "We couldn’t find a balance label. Open the extracted text below to check how the PDF was read.";
+  if (balance.status === "review") return "We found a possible balance line. Check the source before using it.";
   return "This balance may have changed since the statement was issued.";
 }
 
@@ -99,6 +101,13 @@ function Report({ report, kind, onReset }) {
         {active ? <Evidence field={active} /> : <p>Choose an amount’s source to see the matching line.</p>}
       </aside>
     </div>
+    <details className="panel extracted-text">
+      <summary>View extracted statement text</summary>
+      {report.pages.map(page => <section key={page.number}>
+        <h3>Page {page.number}</h3>
+        <pre>{page.lines.join("\n") || "No selectable text found on this page."}</pre>
+      </section>)}
+    </details>
   </section>;
 }
 

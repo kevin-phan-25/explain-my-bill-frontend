@@ -70,3 +70,7 @@ footer p { margin: 4px 0 0; }
   main { padding-block: 12px; min-height: auto; }
   footer { padding-block: 8px; }
 }
+
+blockquote, .extracted-text pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.extracted-text h3 { margin-top: 16px; }
+@media print { .extracted-text { display: none; } }
